@@ -1,13 +1,15 @@
-import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
 
-// BASE_PATH diisi otomatis oleh workflow deploy: "/" di domain sendiri,
-// "/<nama-repo>/" di <username>.github.io. Jangan diubah manual.
 export default defineConfig({
-  base: process.env.BASE_PATH || '/',
   plugins: [react()],
-  test: {
-    environment: 'jsdom',
-    setupFiles: './src/setupTests.js',
+  server: {
+    proxy: {
+      "/api": {
+        target: "http://127.0.0.1:8000",
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api/, ""),
+      },
+    },
   },
-})
+});
